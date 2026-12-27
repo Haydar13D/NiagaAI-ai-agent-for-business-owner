@@ -42,13 +42,68 @@
     }
     .guide-step h3 { margin: 0 0 3px; font-size: 14px; font-weight: 600; }
     .guide-step p { margin: 0; font-size: 13px; color: var(--color-muted, #4b5563); line-height: 1.45; }
+    /* Visual upgrades: Logo + KPI accent cards + Pure CSS Charts */
+    .brand-logo-img {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--color-border, #d9d5cc);
+      box-shadow: 0 2px 8px rgba(27, 42, 107, 0.12);
+      background: #fff; flex-shrink: 0;
+    }
+    .kpi-card {
+      position: relative; overflow: hidden;
+      border-top: 3px solid #1b2a6b !important;
+      background: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(17,24,39,0.07); }
+    .kpi-card.kpi-coral { border-top-color: #d95d39 !important; }
+    .kpi-card.kpi-emerald { border-top-color: #0f766e !important; }
+    .kpi-ico {
+      width: 24px; height: 24px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #eef1f8; color: #1b2a6b; flex-shrink: 0;
+    }
+    .kpi-coral .kpi-ico { background: #fdece6; color: #d95d39; }
+    .kpi-emerald .kpi-ico { background: #e6f4f1; color: #0f766e; }
+    .chart-block { margin-top: 10px; }
+    .chart-heading {
+      font-size: 12px; font-weight: 600; color: var(--color-muted, #4b5563);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hbar-list { display: grid; gap: 9px; }
+    .hbar-row { display: grid; gap: 4px; }
+    .hbar-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; gap: 8px; }
+    .hbar-name { font-weight: 600; color: var(--color-ink, #1f2937); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hbar-val { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--color-muted, #4b5563); white-space: nowrap; }
+    .hbar-track { height: 9px; border-radius: 999px; background: #edeae2; overflow: hidden; }
+    .hbar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #1b2a6b 0%, #d95d39 100%);
+      transition: width 420ms ease;
+    }
+    .vbar-chart {
+      display: flex; align-items: flex-end; gap: 8px; height: 112px;
+      padding: 18px 8px 6px; border-radius: 12px;
+      background: #faf9f6; border: 1px solid #e7e4dc;
+    }
+    .vbar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+    .vbar-count { font-size: 11px; font-weight: 600; color: #1b2a6b; font-variant-numeric: tabular-nums; }
+    .vbar-bar {
+      width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #2b429e 0%, #1b2a6b 100%);
+      min-height: 8px; transition: height 420ms ease;
+    }
+    .vbar-col.is-peak .vbar-bar { background: linear-gradient(180deg, #f2784b 0%, #d95d39 100%); }
+    .vbar-col.is-peak .vbar-count { color: #d95d39; }
+    .vbar-lbl { font-size: 10.5px; color: var(--color-muted, #4b5563); white-space: nowrap; }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><i data-lucide="store" class="ico"></i></span>
+        <img src="/static/ui/logo_niagaai.jpg" alt="Logo NiagaAI" class="brand-logo-img" />
         <div>
           <span class="brand-name">NiagaAI</span>
           <span class="brand-sub">Asisten AI &amp; otomatisasi pemasaran UMKM</span>
@@ -594,16 +649,16 @@
         } else {
           sumHost.innerHTML = `
             <div class="stats-grid">
-              <div class="stat-cell">
-                <div class="stat-label"><i data-lucide="wallet" class="ico-sm"></i> Total omzet</div>
+              <div class="stat-cell kpi-card">
+                <div class="stat-label"><span class="kpi-ico"><i data-lucide="wallet" class="ico-sm"></i></span> Total omzet</div>
                 <div class="stat-value">${formatRp(ov.total_revenue)}</div>
               </div>
-              <div class="stat-cell">
-                <div class="stat-label"><i data-lucide="receipt" class="ico-sm"></i> Transaksi</div>
+              <div class="stat-cell kpi-card kpi-coral">
+                <div class="stat-label"><span class="kpi-ico"><i data-lucide="receipt" class="ico-sm"></i></span> Transaksi</div>
                 <div class="stat-value">${esc(ov.total_transactions)}</div>
               </div>
-              <div class="stat-cell">
-                <div class="stat-label"><i data-lucide="trending-up" class="ico-sm"></i> Rata-rata struk</div>
+              <div class="stat-cell kpi-card kpi-emerald">
+                <div class="stat-label"><span class="kpi-ico"><i data-lucide="trending-up" class="ico-sm"></i></span> Rata-rata struk</div>
                 <div class="stat-value">${formatRp(ov.avg_ticket_size)}</div>
               </div>
             </div>
@@ -615,20 +670,59 @@
         if (!topItems.length && !peakItems.length) {
           detHost.innerHTML = '<div class="state-box">Data menu terlaris dan jam ramai belum tersedia untuk rentang ini.</div>';
         } else {
-          const topRows = topItems.map((p) => `
-            <tr>
-              <td>${esc(p.product_name)}</td>
-              <td class="num">${esc(p.total_qty)}</td>
-              <td class="num">${formatRp(p.total_revenue)}</td>
-            </tr>
-          `).join("");
-          const peakText = peakItems.length
-            ? `Jam ramai hari ini: ${peakItems.slice(0, 3).map((x) => `${esc(x.hour_label)} (${x.transaction_count} trx)`).join(", ")}`
-            : "Belum ada transaksi hari ini untuk jam ramai.";
-          detHost.innerHTML = `
-            <div class="panel-note" style="margin-bottom:var(--space-xs);">${peakText}</div>
-            ${topItems.length ? `<div class="table-wrap"><table><thead><tr><th>Menu</th><th class="num">Qty</th><th class="num">Omzet</th></tr></thead><tbody>${topRows}</tbody></table></div>` : ""}
-          `;
+          const maxRev = Math.max(1, ...topItems.map((p) => Number(p.total_revenue || 0)));
+          const topBarsHtml = topItems.length
+            ? `
+              <div class="chart-block" style="margin-top:0;">
+                <div class="chart-heading">
+                  <span>Top ${topItems.length} Menu Terlaris</span>
+                  <span>Qty • Omzet</span>
+                </div>
+                <div class="hbar-list">
+                  ${topItems.map((p) => {
+                    const pct = Math.max(8, Math.round((Number(p.total_revenue || 0) / maxRev) * 100));
+                    return `
+                      <div class="hbar-row">
+                        <div class="hbar-meta">
+                          <span class="hbar-name">${esc(p.product_name)}</span>
+                          <span class="hbar-val">${esc(p.total_qty)} terjual · <strong>${formatRp(p.total_revenue)}</strong></span>
+                        </div>
+                        <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `
+            : "";
+
+          const shownPeaks = peakItems.slice(0, 7);
+          const maxPeak = Math.max(1, ...shownPeaks.map((x) => Number(x.transaction_count || 0)));
+          const peakBarsHtml = shownPeaks.length
+            ? `
+              <div class="chart-block">
+                <div class="chart-heading">
+                  <span>Grafik Jam Ramai Hari Ini</span>
+                  <span style="color:#d95d39;">Puncak: ${esc(shownPeaks[0].hour_label)}</span>
+                </div>
+                <div class="vbar-chart">
+                  ${shownPeaks.map((x, idx) => {
+                    const hPct = Math.max(14, Math.round((Number(x.transaction_count || 0) / maxPeak) * 100));
+                    const shortHour = String(x.hour_label || "").slice(0, 5);
+                    return `
+                      <div class="vbar-col ${idx === 0 ? "is-peak" : ""}" title="${esc(x.hour_label)}: ${x.transaction_count} transaksi">
+                        <span class="vbar-count">${esc(x.transaction_count)}</span>
+                        <div class="vbar-bar" style="height:${hPct}%;"></div>
+                        <span class="vbar-lbl">${esc(shortHour)}</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `
+            : '<div class="panel-note" style="margin-top:8px;">Belum ada transaksi hari ini untuk grafik jam ramai.</div>';
+
+          detHost.innerHTML = `${topBarsHtml}${peakBarsHtml}`;
         }
         refreshIcons();
       } catch (err) {

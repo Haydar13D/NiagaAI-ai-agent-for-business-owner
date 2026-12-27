@@ -10,7 +10,7 @@ import io
 import math
 import json
 from datetime import datetime
-from typing import List, Optional, Dict, Any, Union
+from typing import List, Optional, Dict, Any, Union, Tuple
 from pydantic import BaseModel, Field
 
 from app.core.tool_registry import BaseTool, ToolMetadata, ToolCategory, ExecutionContext, ToolRegistry

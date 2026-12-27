@@ -1,4 +1,6 @@
 import os
+import re
+from datetime import date, timedelta
 from typing import List, Optional
 from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException, status, Query
 from fastapi.responses import FileResponse
@@ -20,6 +22,34 @@ VENDOR_FILES = {
     "excel": "template_input_transaksi_juragan_ai.xlsx",
     "template": "template_input_transaksi_juragan_ai.xlsx"
 }
+
+_ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+
+
+def _rebase_sample_csv_dates(file_bytes: bytes) -> bytes:
+    """Geser tanggal pada dataset demo CSV agar transaksi terbaru selalu jatuh hari ini."""
+    text = file_bytes.decode("utf-8", errors="replace")
+    parsed_dates = []
+    for y, m, d in _ISO_DATE_RE.findall(text):
+        try:
+            parsed_dates.append(date(int(y), int(m), int(d)))
+        except ValueError:
+            continue
+    if not parsed_dates:
+        return file_bytes
+    delta = date.today() - max(parsed_dates)
+    if delta.days == 0:
+        return file_bytes
+
+    def _shift(match: re.Match) -> str:
+        try:
+            dt = date(int(match.group(1)), int(match.group(2)), int(match.group(3))) + delta
+            return dt.isoformat()
+        except ValueError:
+            return match.group(0)
+
+    rebased = _ISO_DATE_RE.sub(_shift, text)
+    return rebased.encode("utf-8")
 
 @router.post("/import", response_model=POSImportResponse, summary="Import data penjualan POS (CSV/XLSX)")
 async def import_pos_file(
@@ -115,6 +145,9 @@ async def load_sample_dataset(
 
     with open(file_path, "rb") as f:
         file_bytes = f.read()
+
+    if file_path.lower().endswith(".csv"):
+        file_bytes = _rebase_sample_csv_dates(file_bytes)
 
     summary = await POSImporterService.import_file(
         session=db,

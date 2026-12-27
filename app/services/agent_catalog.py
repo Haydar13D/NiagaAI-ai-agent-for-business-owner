@@ -21,7 +21,7 @@ class AgentProfile:
 AGENT_PROFILES: Dict[str, AgentProfile] = {
     "general": AgentProfile(
         agent_id="general",
-        name="JuraganAI Lengkap",
+        name="NiagaAI Lengkap",
         description="Asisten umum yang dapat mengakses analitik kasir, pembuatan kampanye, memori bisnis, dan alur otomatis.",
         role_instruction="Anda beroperasi dalam mode asisten bisnis lengkap.",
         allowed_tool_types=None,

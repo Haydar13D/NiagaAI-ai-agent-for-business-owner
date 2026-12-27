@@ -9,7 +9,7 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    APP_NAME: str = "JuraganAI"
+    APP_NAME: str = "NiagaAI"
     APP_ENV: str = "development"
     HOST: str = "0.0.0.0"
     PORT: int = 8005

@@ -17,6 +17,31 @@
     :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
     .btn:active:not(:disabled), .nav-tab:active { transform: translateY(1px); }
     .btn:disabled { background: var(--color-paper-3); color: var(--color-muted); cursor: not-allowed; }
+    .guide-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 900; backdrop-filter: blur(2px);
+    }
+    .guide-backdrop.is-open { display: flex; }
+    .guide-modal {
+      background: var(--color-paper, #fff); color: var(--color-ink, #1f2937);
+      border: 1px solid var(--color-border, #d9d5cc); border-radius: 16px;
+      max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto;
+      padding: 22px 24px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+    }
+    .guide-steps { display: grid; gap: 12px; margin: 14px 0 18px; }
+    .guide-step {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--color-paper-2, #f6f4ef); border: 1px solid var(--color-border, #e5e2d9);
+    }
+    .guide-num {
+      width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
+      background: var(--color-ink, #1b2a6b); color: #fff;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .guide-step h3 { margin: 0 0 3px; font-size: 14px; font-weight: 600; }
+    .guide-step p { margin: 0; font-size: 13px; color: var(--color-muted, #4b5563); line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -42,6 +67,9 @@
         <button type="button" class="nav-tab" data-tab="tools">
           <i data-lucide="wrench" class="ico-sm"></i><span>Katalog Tool</span>
         </button>
+        <button type="button" class="nav-tab" id="btnOpenGuide" aria-haspopup="dialog" aria-controls="guideModal">
+          <i data-lucide="help-circle" class="ico-sm"></i><span>Panduan</span>
+        </button>
       </nav>
     </header>
 
@@ -63,7 +91,7 @@
               <div class="agent-picker-row">
                 <label class="panel-note" for="agentSelect">Pilih Agent Spesialis:</label>
                 <select id="agentSelect" class="select" style="max-width:260px; min-height:34px;">
-                  <option value="general">JuraganAI Lengkap</option>
+                  <option value="general">NiagaAI Lengkap</option>
                 </select>
                 <span class="panel-note" id="agentDescNote">Memuat profil agent…</span>
               </div>
@@ -257,6 +285,60 @@
   </div>
 
   <div id="toastTray" class="toast-tray" aria-live="polite"></div>
+
+  <!-- MODAL PANDUAN PENGGUNAAN (NIELSEN HEURISTIC #10: HELP & DOCUMENTATION) -->
+  <div id="guideModal" class="guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-modal">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div class="panel-title-wrap">
+          <i data-lucide="book-open" class="ico"></i>
+          <h2 id="guideModalTitle" class="panel-title">Panduan Cepat Penggunaan NiagaAI</h2>
+        </div>
+        <button type="button" class="btn btn-line btn-sm" id="btnCloseGuide" aria-label="Tutup panduan">
+          <i data-lucide="x" class="ico-sm"></i><span>Tutup</span>
+        </button>
+      </div>
+      <p class="panel-note" style="margin:0;">
+        Ikuti 4 langkah berikut untuk mencoba alur lengkap NiagaAI dari data kasir sampai promosi siap tayang:
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <div>
+            <h3>Muat Data Kasir (POS)</h3>
+            <p>Di panel kanan <strong>Ringkasan Penjualan Kasir</strong>, unggah file CSV kasir Anda atau klik <strong>Muat contoh POS</strong> untuk langsung mengisi data demo tanpa repot.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <div>
+            <h3>Pilih Agent Spesialis &amp; Mulai Tanya</h3>
+            <p>Pilih peran agent (<em>Analis Penjualan Kasir</em> atau <em>Spesialis Promo &amp; Konten IG</em>), lalu klik tombol perintah cepat di bawah chat atau ketik instruksi seperti <em>"Buatkan draft promo Es Kopi diskon 20% 7 hari"</em>.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <div>
+            <h3>Tinjau &amp; Setujui di Tab Kampanye (Human-in-the-Loop)</h3>
+            <p>Buka tab <strong>Kampanye</strong> untuk melihat poster visual 1080×1080 &amp; 3 opsi caption. Klik <strong>Pilih &amp; Setujui</strong> sebelum tombol <strong>Publish ke Instagram</strong> aktif — AI tidak pernah memposting tanpa izin Anda.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">4</span>
+          <div>
+            <h3>Coba Template di Tab Otomatisasi &amp; Cek Katalog Tool</h3>
+            <p>Gunakan tab <strong>Otomatisasi</strong> untuk mencoba simulasi aman (<em>Dry-Run</em>) alur F&amp;B atau Retail, serta tab <strong>Katalog Tool</strong> untuk melihat daftar kemampuan &amp; tingkat keamanannya.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-line btn-sm" id="btnGuideLoadPos">
+          <i data-lucide="database" class="ico-sm"></i><span>Mulai: Muat Contoh POS</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnGuideDone">Mengerti</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const API_V1 = "/api/v1";
@@ -596,7 +678,12 @@
           ? campRes.data.data
           : (Array.isArray(campRes.data) ? campRes.data : []);
         if (!camps.length) {
-          campHost.innerHTML = '<div class="state-box">Belum ada kampanye promo. Gunakan tab Asisten AI (pilih Spesialis Promo &amp; Konten IG) untuk membuat draf kampanye.</div>';
+          campHost.innerHTML = `
+            <div class="state-box" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px;">
+              <div>Belum ada kampanye promo. Minta <strong>Spesialis Promo &amp; Konten IG</strong> membuat draf kampanye + poster + 3 caption otomatis.</div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="startPromoFromEmptyState()">Buat Draf Promo Pertama</button>
+            </div>
+          `;
         } else {
           const styleMap = {
             hard_sell: "Hard Sell",
@@ -1426,6 +1513,55 @@
         document.getElementById("agentDescNote").textContent = "Mode asisten default aktif.";
       }
     }
+
+    /* ---------------- PANDUAN PEMAKAI (HEURISTIC #10: HELP & DOCUMENTATION) ---------------- */
+    const guideModalEl = document.getElementById("guideModal");
+    function openGuideModal() {
+      if (!guideModalEl) return;
+      guideModalEl.classList.add("is-open");
+      refreshIcons();
+    }
+    function closeGuideModal() {
+      if (!guideModalEl) return;
+      guideModalEl.classList.remove("is-open");
+    }
+    window.startPromoFromEmptyState = function () {
+      setActiveTab("assistant", false);
+      const sel = document.getElementById("agentSelect");
+      if (sel && Array.from(sel.options).some((o) => o.value === "marketing_studio")) {
+        sel.value = "marketing_studio";
+        selectedAgentId = "marketing_studio";
+        renderSelectedAgentInfo();
+      }
+      const inp = document.getElementById("chatInput");
+      if (inp) {
+        inp.value = "Buatkan draft kampanye promo Kopi Susu Gula Aren diskon 20% selama 7 hari";
+        inp.focus();
+      }
+    };
+    const btnOpenGuide = document.getElementById("btnOpenGuide");
+    if (btnOpenGuide) btnOpenGuide.addEventListener("click", openGuideModal);
+    const btnCloseGuide = document.getElementById("btnCloseGuide");
+    if (btnCloseGuide) btnCloseGuide.addEventListener("click", closeGuideModal);
+    const btnGuideDone = document.getElementById("btnGuideDone");
+    if (btnGuideDone) btnGuideDone.addEventListener("click", closeGuideModal);
+    const btnGuideLoadPos = document.getElementById("btnGuideLoadPos");
+    if (btnGuideLoadPos) {
+      btnGuideLoadPos.addEventListener("click", () => {
+        closeGuideModal();
+        setActiveTab("assistant", false);
+        const posBtn = document.getElementById("btnLoadSamplePos");
+        if (posBtn) posBtn.click();
+      });
+    }
+    if (guideModalEl) {
+      guideModalEl.addEventListener("click", (e) => {
+        if (e.target === guideModalEl) closeGuideModal();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeGuideModal();
+    });
 
     /* ---------------- INIT ---------------- */
     (function init() {

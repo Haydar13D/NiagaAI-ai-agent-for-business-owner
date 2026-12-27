@@ -28,6 +28,7 @@ from app.core.tool_registry import (
     ToolRiskTier,
 )
 from app.models.campaign import Campaign, CampaignContent, SocialPost, AgentEvent
+from app.services.asset_renderer import StorageAdapter, prepare_instagram_asset
 from pathlib import Path
 from app.services.asset_renderer import ImgBBStorageAdapter, StorageAdapter, prepare_instagram_asset
 from app.services.instagram_api import InstagramApiError, InstagramGraphClient
@@ -225,6 +226,12 @@ class InstagramPublisherService:
                 await session.execute(select(Campaign).where(Campaign.id == content.campaign_id))
             ).scalar_one_or_none()
             if camp and camp.media_url and camp.media_url.startswith("/static/"):
+                base = settings.ASSET_PUBLIC_BASE_URL.rstrip("/")
+                if base.endswith("/static/campaigns") and camp.media_url.startswith("/static/campaigns/"):
+                    filename = camp.media_url.split("/static/campaigns/", 1)[1]
+                    resolved_public_url = f"{base}/{filename}"
+                else:
+                    resolved_public_url = f"{base}{camp.media_url}"
                 local_flyer = Path(__file__).resolve().parent.parent / camp.media_url.lstrip("/")
                 if settings.IMGBB_API_KEY and local_flyer.exists():
                     imgbb = ImgBBStorageAdapter(settings.IMGBB_API_KEY)

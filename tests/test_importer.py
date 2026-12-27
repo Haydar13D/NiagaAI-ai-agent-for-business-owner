@@ -61,4 +61,4 @@ async def test_dashboard_page():
 
         home = await ac.get("/")
         assert home.status_code == 200
-        assert "Kirata" in home.text
+        assert "NiagaAI" in home.text

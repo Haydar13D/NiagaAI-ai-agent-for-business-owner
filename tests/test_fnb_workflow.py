@@ -51,8 +51,10 @@ async def test_fnb_dry_run_execution(fnb_workflow: WorkflowDefinition):
 
 
 @pytest.mark.asyncio
-async def test_fnb_live_run_action_approval_lifecycle(fnb_workflow: WorkflowDefinition):
+async def test_fnb_live_run_action_approval_lifecycle(fnb_workflow: WorkflowDefinition, monkeypatch):
     import uuid
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "INSTAGRAM_SANDBOX", True)
     run_id = f"run_fnb_test_{uuid.uuid4().hex[:8]}"
     # Step 1: Live run without action approval -> MUST PAUSE at owner_action_approval
     status, traces, pending_act, out = await WorkflowRunner.run_live(

@@ -48,3 +48,14 @@ postgres_data/
 
 # Generated campaign flyers & test renders
 app/static/campaigns/
+
+# Pitch, poster, & local agent assets (jangan ikut build deploy)
+pitch_assets/
+.agents/
+.hallmark/
+*.pdf
+*.pptx
+*.docx
+nbdc-2026-handoff/
+nbdc-2026-handoff.zip
+riset-bilingual-brin/

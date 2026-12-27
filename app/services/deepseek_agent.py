@@ -728,7 +728,7 @@ ATURAN & GUARDRAIL UTAMA:
                 )
 
                 final_content = agent_res.reply or (
-                    "Halo Juragan! Ada yang bisa saya bantu terkait analitik penjualan toko Anda?"
+                    "Maaf, respons dari model AI terpotong sebelum selesai. Silakan ulangi pertanyaan atau persingkat instruksinya."
                 )
 
                 await cls.save_turn(

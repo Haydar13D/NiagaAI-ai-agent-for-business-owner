@@ -254,7 +254,7 @@ async def _process_step_calls(
     return total_calls, None
 
 
-DEFAULT_MAX_OUTPUT_TOKENS = 450
+DEFAULT_MAX_OUTPUT_TOKENS = 2048
 
 
 async def _run_loop_from_state(

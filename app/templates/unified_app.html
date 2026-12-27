@@ -651,7 +651,7 @@
             <div class="stats-grid">
               <div class="stat-cell kpi-card">
                 <div class="stat-label"><span class="kpi-ico"><i data-lucide="wallet" class="ico-sm"></i></span> Total omzet</div>
-                <div class="stat-value">${formatRp(ov.total_revenue)}</div>
+                <div class="stat-value">${formatRp(ov.net_sales ?? ov.total_gmv ?? 0)}</div>
               </div>
               <div class="stat-cell kpi-card kpi-coral">
                 <div class="stat-label"><span class="kpi-ico"><i data-lucide="receipt" class="ico-sm"></i></span> Transaksi</div>
@@ -659,7 +659,7 @@
               </div>
               <div class="stat-cell kpi-card kpi-emerald">
                 <div class="stat-label"><span class="kpi-ico"><i data-lucide="trending-up" class="ico-sm"></i></span> Rata-rata struk</div>
-                <div class="stat-value">${formatRp(ov.avg_ticket_size)}</div>
+                <div class="stat-value">${formatRp(ov.average_order_value ?? 0)}</div>
               </div>
             </div>
           `;
@@ -685,7 +685,7 @@
                       <div class="hbar-row">
                         <div class="hbar-meta">
                           <span class="hbar-name">${esc(p.product_name)}</span>
-                          <span class="hbar-val">${esc(p.total_qty)} terjual · <strong>${formatRp(p.total_revenue)}</strong></span>
+                          <span class="hbar-val">${esc(p.quantity_sold ?? p.total_qty ?? 0)} terjual · <strong>${formatRp(p.total_revenue)}</strong></span>
                         </div>
                         <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;"></div></div>
                       </div>

@@ -24,10 +24,11 @@ VENDOR_FILES = {
 }
 
 _ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_INV_DATE_RE = re.compile(r"\bINV-(\d{2})(\d{2})(\d{2})-")
 
 
 def _rebase_sample_csv_dates(file_bytes: bytes) -> bytes:
-    """Geser tanggal pada dataset demo CSV agar transaksi terbaru selalu jatuh hari ini."""
+    """Geser tanggal & nomor struk pada dataset demo CSV agar transaksi terbaru selalu jatuh hari ini."""
     text = file_bytes.decode("utf-8", errors="replace")
     parsed_dates = []
     for y, m, d in _ISO_DATE_RE.findall(text):
@@ -41,14 +42,22 @@ def _rebase_sample_csv_dates(file_bytes: bytes) -> bytes:
     if delta.days == 0:
         return file_bytes
 
-    def _shift(match: re.Match) -> str:
+    def _shift_iso(match: re.Match) -> str:
         try:
             dt = date(int(match.group(1)), int(match.group(2)), int(match.group(3))) + delta
             return dt.isoformat()
         except ValueError:
             return match.group(0)
 
-    rebased = _ISO_DATE_RE.sub(_shift, text)
+    def _shift_inv(match: re.Match) -> str:
+        try:
+            dt = date(2000 + int(match.group(1)), int(match.group(2)), int(match.group(3))) + delta
+            return f"INV-{dt.strftime('%y%m%d')}-"
+        except ValueError:
+            return match.group(0)
+
+    rebased = _ISO_DATE_RE.sub(_shift_iso, text)
+    rebased = _INV_DATE_RE.sub(_shift_inv, rebased)
     return rebased.encode("utf-8")
 
 @router.post("/import", response_model=POSImportResponse, summary="Import data penjualan POS (CSV/XLSX)")

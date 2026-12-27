@@ -77,21 +77,37 @@ def is_beverage_item(name: str, category: str = "") -> bool:
 
 
 def _get_font(font_name: str, size: int) -> ImageFont.FreeTypeFont:
-    """Safely loads TrueType fonts from system or falls back gracefully."""
+    """Safely loads TrueType fonts from Windows/Linux system or falls back gracefully."""
+    is_bold = any(k in font_name.lower() for k in ("bd", "bold", "b.ttf", "bahnschrift"))
+    linux_fonts = (
+        [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+        if is_bold
+        else [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+    )
     candidates = [
         os.path.join(FONTS_DIR, font_name),
         os.path.join(FONTS_DIR, "bahnschrift.ttf"),
         os.path.join(FONTS_DIR, "arialbd.ttf"),
         os.path.join(FONTS_DIR, "segoeuib.ttf"),
         os.path.join(FONTS_DIR, "arial.ttf"),
+        *linux_fonts,
     ]
     for p in candidates:
         if os.path.exists(p):
             try:
                 return ImageFont.truetype(p, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 class FlyerGenerator:

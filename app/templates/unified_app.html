@@ -97,6 +97,35 @@
     .vbar-col.is-peak .vbar-bar { background: linear-gradient(180deg, #f2784b 0%, #d95d39 100%); }
     .vbar-col.is-peak .vbar-count { color: #d95d39; }
     .vbar-lbl { font-size: 10.5px; color: var(--color-muted, #4b5563); white-space: nowrap; }
+    /* Lightbox Close-Up Preview Flyer */
+    .flyer-img { cursor: zoom-in; transition: transform 160ms ease, box-shadow 160ms ease; }
+    .flyer-img:hover { transform: scale(1.02); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.16); }
+    .lightbox-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 950; backdrop-filter: blur(4px);
+    }
+    .lightbox-backdrop.is-open { display: flex; }
+    .lightbox-box {
+      background: #111827; color: #f9fafb; border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      max-width: 92vw; max-height: 92vh; padding: 14px 16px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .lightbox-title { font-size: 14px; font-weight: 600; color: #fff; }
+    .lightbox-stage {
+      overflow: auto; max-height: 76vh; max-width: 86vw;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; background: #030712;
+    }
+    .lightbox-img {
+      max-height: 74vh; max-width: 82vw; width: auto; height: auto;
+      display: block; border-radius: 8px; transition: transform 180ms ease;
+      cursor: zoom-in; transform-origin: center center;
+    }
+    .lightbox-img.is-zoomed { transform: scale(1.55); cursor: zoom-out; }
   </style>
 </head>
 <body>
@@ -391,6 +420,27 @@
           <i data-lucide="database" class="ico-sm"></i><span>Mulai: Muat Contoh POS</span>
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="btnGuideDone">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PREVIEW CLOSE-UP FLYER -->
+  <div id="flyerLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-box">
+      <div class="lightbox-head">
+        <div id="lightboxTitle" class="lightbox-title">Preview Poster Kampanye</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-line btn-sm" id="btnLightboxZoom" style="background:#1f2937; color:#fff; border-color:#374151;">
+            <i data-lucide="zoom-in" class="ico-sm"></i><span>Zoom Detail</span>
+          </button>
+          <a id="btnLightboxDownload" class="btn btn-line btn-sm" href="#" download style="background:#1f2937; color:#fff; border-color:#374151;">
+            <i data-lucide="download" class="ico-sm"></i><span>Unduh</span>
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" id="btnLightboxClose">Tutup</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightboxImg" class="lightbox-img" src="" alt="Preview Poster Close-Up" />
       </div>
     </div>
   </div>
@@ -819,10 +869,11 @@
                 const flyerHtml = c.media_url
                   ? `
                     <div style="display:flex; gap:var(--space-md); align-items:flex-start; flex-wrap:wrap; margin-top:var(--space-xs);">
-                      <img class="flyer-img" src="${esc(c.media_url)}?t=${Date.now()}" alt="Flyer ${esc(c.product_name)}" style="max-width:220px;">
+                      <img class="flyer-img" src="${esc(c.media_url)}?t=${Date.now()}" alt="Flyer ${esc(c.product_name)}" style="max-width:220px;" onclick="openFlyerLightbox('${esc(c.media_url)}?t=${Date.now()}', 'Poster Promo: ${esc(c.product_name)}')">
                       <div class="stack" style="gap:var(--space-xs);">
-                        <div class="panel-note">Poster flyer promosi 1080x1080 siap pakai:</div>
+                        <div class="panel-note">Poster flyer promosi 1080x1080 siap pakai (klik gambar untuk close-up):</div>
                         <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+                          <button type="button" class="btn btn-primary btn-sm" onclick="openFlyerLightbox('${esc(c.media_url)}?t=${Date.now()}', 'Poster Promo: ${esc(c.product_name)}')">Preview Close-Up</button>
                           <a class="btn btn-line btn-sm" href="${esc(c.media_url)}" download>Unduh Flyer</a>
                           <button type="button" class="btn btn-line btn-sm" onclick="generateCampaignFlyer(${c.id}, this)">Buat Ulang Flyer</button>
                         </div>
@@ -1654,8 +1705,46 @@
       });
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeGuideModal();
+      if (e.key === "Escape") {
+        closeGuideModal();
+        closeFlyerLightbox();
+      }
     });
+
+    /* ---------------- LIGHTBOX CLOSE-UP PREVIEW FLYER ---------------- */
+    const flyerLightboxEl = document.getElementById("flyerLightbox");
+    const lightboxImgEl = document.getElementById("lightboxImg");
+    const lightboxTitleEl = document.getElementById("lightboxTitle");
+    const lightboxDlEl = document.getElementById("btnLightboxDownload");
+    const lightboxZoomBtn = document.getElementById("btnLightboxZoom");
+
+    window.openFlyerLightbox = function (imgUrl, titleText) {
+      if (!flyerLightboxEl || !lightboxImgEl) return;
+      lightboxImgEl.src = imgUrl;
+      lightboxImgEl.classList.remove("is-zoomed");
+      if (lightboxTitleEl) lightboxTitleEl.textContent = titleText || "Preview Poster Kampanye";
+      if (lightboxDlEl) lightboxDlEl.href = imgUrl.split("?")[0];
+      flyerLightboxEl.classList.add("is-open");
+      refreshIcons();
+    };
+    function closeFlyerLightbox() {
+      if (!flyerLightboxEl) return;
+      flyerLightboxEl.classList.remove("is-open");
+      if (lightboxImgEl) lightboxImgEl.classList.remove("is-zoomed");
+    }
+    function toggleLightboxZoom() {
+      if (!lightboxImgEl) return;
+      lightboxImgEl.classList.toggle("is-zoomed");
+    }
+    const btnLightboxClose = document.getElementById("btnLightboxClose");
+    if (btnLightboxClose) btnLightboxClose.addEventListener("click", closeFlyerLightbox);
+    if (lightboxZoomBtn) lightboxZoomBtn.addEventListener("click", toggleLightboxZoom);
+    if (lightboxImgEl) lightboxImgEl.addEventListener("click", toggleLightboxZoom);
+    if (flyerLightboxEl) {
+      flyerLightboxEl.addEventListener("click", (e) => {
+        if (e.target === flyerLightboxEl) closeFlyerLightbox();
+      });
+    }
 
     /* ---------------- INIT ---------------- */
     (function init() {
